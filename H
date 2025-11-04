@@ -1,0 +1,30 @@
+--// CONFIG
+local moneyLabel = workspace.BankRobbery.BankCash.Main.CashBillboard.MoneyLabel
+local prompt = workspace.BankRobbery.BankCash.Main.Attachment.ProximityPrompt
+local tpPoint = prompt.Parent -- teleport to the Attachment holding the prompt
+local REQUIRED_MONEY = 7500
+local TRIGGERS = 10
+
+--// MAIN LOOP
+while task.wait(1) do
+    -- Remove "$" and commas then convert to number
+    local moneyText = moneyLabel.Text:gsub("%$", ""):gsub(",", "")
+    local money = tonumber(moneyText)
+
+    if money and money >= REQUIRED_MONEY then
+        -- Teleport player to prompt
+        local player = game.Players.LocalPlayer
+        local char = player.Character or player.CharacterAdded:Wait()
+        local hrp = char:WaitForChild("HumanoidRootPart")
+
+        hrp.CFrame = tpPoint.WorldCFrame
+
+        task.wait(0.2)
+
+        -- Trigger prompt 10 times
+        for i = 1, TRIGGERS do
+            fireproximityprompt(prompt)
+            task.wait(0.15)
+        end
+    end
+end
